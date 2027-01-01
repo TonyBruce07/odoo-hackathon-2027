@@ -21,13 +21,15 @@ Long description of module's purpose
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        # 'security/ir.access.csv',
         'views/views.xml',
         'views/templates.xml',
+        'security/ir.access.csv',
     ],
     # only loaded in demonstration mode
     'demo': [
         'demo/demo.xml',
     ],
+    'application': True,
 }
 
