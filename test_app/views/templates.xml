@@ -1,24 +1,46 @@
 <odoo>
-    <data>
-<!--
-        <template id="listing">
-          <ul>
-            <li t-foreach="objects" t-as="object">
-              <a t-attf-href="#{ root }/objects/#{ object.id }">
-                <t t-out="object.display_name"/>
-              </a>
-            </li>
-          </ul>
-        </template>
-        <template id="object">
-          <h1><t t-out="object.display_name"/></h1>
-          <dl>
-            <t t-foreach="object._fields" t-as="field">
-              <dt><t t-out="field"/></dt>
-              <dd><t t-out="object[field]"/></dd>
-            </t>
-          </dl>
-        </template>
--->
-    </data>
+    <template id="register_page" name="Custom Register Page">
+        <t t-call="web.layout">
+            <div class="container py-5" style="max-width: 460px;">
+                <h2 class="mb-3">Create Account</h2>
+
+                <t t-if="error == 'missing_fields'">
+                    <div class="alert alert-danger">Please fill in all required fields.</div>
+                </t>
+                <t t-if="error == 'invalid_email'">
+                    <div class="alert alert-danger">Enter a valid email address.</div>
+                </t>
+                <t t-if="error == 'email_taken'">
+                    <div class="alert alert-danger">An account with that email already exists.</div>
+                </t>
+                <t t-if="error == 'weak_password'">
+                    <div class="alert alert-danger">Password must be at least 8 characters.</div>
+                </t>
+                <t t-if="error == 'password_mismatch'">
+                    <div class="alert alert-danger">Passwords do not match.</div>
+                </t>
+
+                <form method="post" action="/custom/register">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" t-att-value="values.get('full_name', '')"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" t-att-value="values.get('email', '')"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                </form>
+            </div>
+        </t>
+    </template>
 </odoo>
