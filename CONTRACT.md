@@ -122,8 +122,6 @@ from the Odoo database.
 | average_order_value | Number | Total sales divided by total orders |
 | total_products | Integer | Number of active sellable products |
 | total_employees | Integer | Number of active employees |
-| total_carts | Integer | Number of active carts |
-| cart_total | Number | Combined value of active carts |
 | total_visits | Integer | Website visits during the selected period |
 
 ### Product Details
@@ -190,8 +188,6 @@ The dashboard returns chart records in `visits_chart`.
   "average_order_value": 1470.59,
   "total_products": 150,
   "total_employees": 12,
-  "total_carts": 23,
-  "cart_total": 18500,
   "total_visits": 2450,
   "top_products": [
     {
