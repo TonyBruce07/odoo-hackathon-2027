@@ -78,3 +78,4 @@
 | :--- | :--- | :--- | :--- |
 | Admin / Delegator | `admin@test.local` | `Admin@1234` | `base.group_system` |
 | Standard User | `user@test.local` | `User@1234` | `base.group_user` |
+
