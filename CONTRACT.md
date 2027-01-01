@@ -148,15 +148,6 @@ The dashboard returns product records in `top_products`.
 The dashboard returns employee records in `employees`
 when the employee table is included in the agreed UI.
 
-### Cart Details
-
-| Variable | Type | Description |
-|---|---|---|
-| cart_id | Integer | Cart or related order record ID |
-| item_count | Integer | Number of distinct cart lines |
-| amount_total | Number | Total cart amount |
-| status | String | Current cart status |
-
 ### Sales Chart
 
 | Variable | Type | Description |
@@ -225,7 +216,7 @@ The dashboard returns chart records in `visits_chart`.
 - Sales metrics include confirmed orders only.
 - Average order value is 0 when total_orders is 0.
 - Product and employee counts include active records only.
-- Draft website carts are counted as active carts.
+- Draft website inventory are counted as available inventory.
 - Chart dates use YYYY-MM-DD.
 - Monetary values are returned as numbers.
 - Empty tables return empty arrays.
@@ -236,7 +227,7 @@ The dashboard returns chart records in `visits_chart`.
 
 - Display business name and current user's name.
 - Display sales, orders, products and employee cards.
-- Display cart and visit metrics when available.
+- Display products and visit metrics when available.
 - Render sales and visits charts.
 - Render the top products table.
 - Show an empty state when no records exist.
