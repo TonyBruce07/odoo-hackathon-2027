@@ -14,4 +14,5 @@
         <field name="password">User@1234</field>
         <field name="group_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
+    
 </odoo>

@@ -43,4 +43,212 @@
             </div>
         </t>
     </template>
+    <template id="dashboard_page" name="Business Dashboard">
+        <t t-call="web.layout">
+            <div class="container py-4" id="test-app-dashboard" style="max-width: 1140px;">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-0" id="dash-business-name">Loading dashboard...</h2>
+                        <small class="text-muted">Signed in as <span id="dash-user-name">—</span></small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="dash-currency-toggle" class="form-label mb-0 small text-muted">Display:</label>
+                        <select id="dash-currency-toggle" class="form-select form-select-sm" style="width: auto;">
+                            <option value="INR" selected="selected">INR (₹)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                        <button id="dash-refresh-btn" class="btn btn-sm btn-outline-primary">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Error Banner -->
+                <div id="dash-error" class="alert alert-danger d-none" role="alert">
+                    Unable to load dashboard data. Please check your connection or try again.
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="card p-3 shadow-sm h-100">
+                            <small class="text-muted">Total Sales</small>
+                            <h4 class="mb-0 mt-1" id="kpi-total-sales">—</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card p-3 shadow-sm h-100">
+                            <small class="text-muted">Total Orders</small>
+                            <h4 class="mb-0 mt-1" id="kpi-total-orders">—</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card p-3 shadow-sm h-100">
+                            <small class="text-muted">Avg Order Value</small>
+                            <h4 class="mb-0 mt-1" id="kpi-aov">—</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card p-3 shadow-sm h-100">
+                            <small class="text-muted">Products / Employees</small>
+                            <h4 class="mb-0 mt-1">
+                                <span id="kpi-products">0</span> / <span id="kpi-employees">0</span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Chart -->
+                <div class="card p-3 shadow-sm mb-4">
+                    <h6 class="mb-3">Sales Chart</h6>
+                    <div id="dash-sales-chart" class="d-flex align-items-end gap-2" style="min-height: 120px;">
+                        <span class="text-muted small">No sales data yet.</span>
+                    </div>
+                </div>
+
+                <!-- Tables Row -->
+                <div class="row g-3">
+                    <!-- Top Products -->
+                    <div class="col-12 col-lg-6">
+                        <div class="card p-3 shadow-sm h-100">
+                            <h6 class="mb-3">Top Products</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-end">Price</th>
+                                            <th class="text-end">Available</th>
+                                            <th class="text-end">Sold</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-products-body">
+                                        <tr><td colspan="4" class="text-muted text-center">No products found.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employees -->
+                    <div class="col-12 col-lg-6">
+                        <div class="card p-3 shadow-sm h-100">
+                            <h6 class="mb-3">Employees</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Department</th>
+                                            <th>Job Title</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-employees-body">
+                                        <tr><td colspan="3" class="text-muted text-center">No employees found.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                (function () {
+                    let latestData = null;
+
+                    function formatMoney(amount, currencyCode) {
+                        const code = currencyCode || "INR";
+                        const locale = code === "INR" ? "en-IN" : "en-US";
+                        return new Intl.NumberFormat(locale, {
+                            style: "currency",
+                            currency: code,
+                            maximumFractionDigits: 2,
+                        }).format(Number(amount || 0));
+                    }
+
+                    function renderDashboard(data) {
+                        const currency = document.getElementById("dash-currency-toggle").value || data.currency || "INR";
+                        document.getElementById("dash-business-name").textContent = data.business_name || "Business Dashboard";
+                        document.getElementById("dash-user-name").textContent = data.user_name || "User";
+
+                        document.getElementById("kpi-total-sales").textContent = formatMoney(data.total_sales, currency);
+                        document.getElementById("kpi-total-orders").textContent = data.total_orders ?? 0;
+                        document.getElementById("kpi-aov").textContent = formatMoney(data.average_order_value, currency);
+                        document.getElementById("kpi-products").textContent = data.total_products ?? 0;
+                        document.getElementById("kpi-employees").textContent = data.total_employees ?? 0;
+
+                        // Sales Chart (simple bar view)
+                        const chartEl = document.getElementById("dash-sales-chart");
+                        const salesChart = Array.isArray(data.sales_chart) ? data.sales_chart : [];
+                        if (!salesChart.length) {
+                            chartEl.innerHTML = '&lt;span class="text-muted small"&gt;No sales chart entries.&lt;/span&gt;';
+                        } else {
+                            const maxAmt = Math.max(...salesChart.map(p => Number(p.amount || 0)), 1);
+                            chartEl.innerHTML = salesChart.map(pt => {
+                                const heightPx = Math.max(12, Math.round((Number(pt.amount || 0) / maxAmt) * 100));
+                                return `
+                                    &lt;div class="text-center" style="min-width: 72px;"&gt;
+                                        &lt;div class="small text-muted mb-1"&gt;${formatMoney(pt.amount, currency)}&lt;/div&gt;
+                                        &lt;div class="bg-primary rounded-top mx-auto" style="width: 36px; height: ${heightPx}px;"&gt;&lt;/div&gt;
+                                        &lt;div class="small mt-1"&gt;${pt.date}&lt;/div&gt;
+                                    &lt;/div&gt;
+                                `;
+                            }).join("");
+                        }
+
+                        // Top Products
+                        const prodBody = document.getElementById("dash-products-body");
+                        const products = Array.isArray(data.top_products) ? data.top_products : [];
+                        if (!products.length) {
+                            prodBody.innerHTML = '&lt;tr&gt;&lt;td colspan="4" class="text-muted text-center"&gt;No products found.&lt;/td&gt;&lt;/tr&gt;';
+                        } else {
+                            prodBody.innerHTML = products.map(p => `
+                                &lt;tr&gt;
+                                    &lt;td&gt;${p.product_name}&lt;/td&gt;
+                                    &lt;td class="text-end"&gt;${formatMoney(p.sale_price, currency)}&lt;/td&gt;
+                                    &lt;td class="text-end"&gt;${p.available_qty}&lt;/td&gt;
+                                    &lt;td class="text-end"&gt;${p.quantity_sold}&lt;/td&gt;
+                                &lt;/tr&gt;
+                            `).join("");
+                        }
+
+                        // Employees
+                        const empBody = document.getElementById("dash-employees-body");
+                        const employees = Array.isArray(data.employees) ? data.employees : [];
+                        if (!employees.length) {
+                            empBody.innerHTML = '&lt;tr&gt;&lt;td colspan="3" class="text-muted text-center"&gt;No employees found.&lt;/td&gt;&lt;/tr&gt;';
+                        } else {
+                            empBody.innerHTML = employees.map(e => `
+                                &lt;tr&gt;
+                                    &lt;td&gt;${e.employee_name}&lt;/td&gt;
+                                    &lt;td&gt;${e.department || "—"}&lt;/td&gt;
+                                    &lt;td&gt;${e.job_title || "—"}&lt;/td&gt;
+                                &lt;/tr&gt;
+                            `).join("");
+                        }
+                    }
+
+                    async function loadDashboard() {
+                        const errEl = document.getElementById("dash-error");
+                        errEl.classList.add("d-none");
+                        try {
+                            const res = await fetch("/custom/dashboard/data", { credentials: "same-origin" });
+                            if (!res.ok) throw new Error("HTTP " + res.status);
+                            latestData = await res.json();
+                            renderDashboard(latestData);
+                        } catch (err) {
+                            errEl.classList.remove("d-none");
+                        }
+                    }
+
+                    document.getElementById("dash-currency-toggle").addEventListener("change", () => {
+                        if (latestData) renderDashboard(latestData);
+                    });
+                    document.getElementById("dash-refresh-btn").addEventListener("click", loadDashboard);
+
+                    loadDashboard();
+                })();
+            </script>
+        </t>
+    </template>
 </odoo>
