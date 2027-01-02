@@ -24,6 +24,25 @@ from odoo import http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
+class DashboardController(http.Controller):
+
+    @http.route("/custom/dashboard", type="http", auth="user", website=True, methods=["GET"])
+    def custom_dashboard(self, **params):
+        return request.render("test_app.dashboard_page", {})
+
+    @http.route("/custom/dashboard/data", type="http", auth="user", methods=["GET"])
+    def custom_dashboard_data(self, date_from=None, date_to=None, limit=5, **params):
+        try:
+            limit_int = max(1, min(int(limit), 50))
+        except (TypeError, ValueError):
+            limit_int = 5
+
+        payload = request.env["test_app.dashboard.service"].get_dashboard_payload(
+            date_from=date_from,
+            date_to=date_to,
+            limit=limit_int,
+        )
+        return request.make_json_response(payload)
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
